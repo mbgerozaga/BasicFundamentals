@@ -13,8 +13,15 @@ builder.Services.AddDbContext<BasicCommerceDbContext>(options => options.UseSqlS
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<BasicCommerceDbContext>();
 builder.Services.AddScoped<IRepository<Country>, Repository<Country>>();
+builder.Services.AddScoped<IRepository<Brand>, Repository<Brand>>();
+builder.Services.AddScoped<IRepository<Category>, Repository<Category>>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+
+builder.Services.AddSession();
 builder.Services.AddRazorPages();
 var app = builder.Build();
+app.UseSession();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

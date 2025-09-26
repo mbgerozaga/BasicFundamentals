@@ -1,15 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using BasicEcommerce.DataAccess.Data;
-using BasicEcommerce.Models;
-using NuGet.Protocol.Core.Types;
+﻿using BasicEcommerce.Models;
 using BasicEcommerce.Repositories;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BasicEcommerce.Web.Controllers
 {
@@ -24,20 +17,20 @@ namespace BasicEcommerce.Web.Controllers
         }
 
         // GET: Countries
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View(_countryRepository.GetAll());
+            return View(await _countryRepository.GetAll());
         }
 
         // GET: Countries/Details/5
-        public IActionResult Details(int? id)
+        public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            var country = _countryRepository
+            var country = await _countryRepository
                 .Get(m => m.Id == id);
             if (country == null)
             {
@@ -58,26 +51,26 @@ namespace BasicEcommerce.Web.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create([Bind("Id,Name,CountryCode")] Country country)
+        public async Task<IActionResult> Create([Bind("Id,Name,CountryCode")] Country country)
         {
             if (ModelState.IsValid)
             {
-                _countryRepository.Add(country);
-                _countryRepository.Save();
+                await _countryRepository.Add(country);
+                await _countryRepository.Save();
                 return RedirectToAction(nameof(Index));
             }
             return View(country);
         }
 
         // GET: Countries/Edit/5
-        public IActionResult Edit(int? id)
+        public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            var country = _countryRepository.Get(m => m.Id == id);
+            var country = await _countryRepository.Get(m => m.Id == id);
             if (country == null)
             {
                 return NotFound();
@@ -90,7 +83,7 @@ namespace BasicEcommerce.Web.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, [Bind("Id,Name,CountryCode")] Country country)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,CountryCode")] Country country)
         {
             if (id != country.Id)
             {
@@ -101,12 +94,12 @@ namespace BasicEcommerce.Web.Controllers
             {
                 try
                 {
-                    _countryRepository.Update(country);
-                    _countryRepository.Save();
+                    await _countryRepository.Update(country);
+                    await _countryRepository.Save();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!CountryExists(country.Id))
+                    if (!await CountryExists(country.Id))
                     {
                         return NotFound();
                     }
@@ -121,14 +114,14 @@ namespace BasicEcommerce.Web.Controllers
         }
 
         // GET: Countries/Delete/5
-        public IActionResult Delete(int? id)
+        public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
             {
                 return NotFound();
             }
 
-            var country = _countryRepository.Get(m => m.Id == id);
+            var country = await _countryRepository.Get(m => m.Id == id);
             if (country == null)
             {
                 return NotFound();
@@ -140,21 +133,21 @@ namespace BasicEcommerce.Web.Controllers
         // POST: Countries/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var country = _countryRepository.Get(m => m.Id == id);
+            var country = await _countryRepository.Get(m => m.Id == id);
             if (country != null)
             {
-                _countryRepository.Remove(country);
+                await _countryRepository.Remove(country);
             }
 
-            _countryRepository.Save();
+            await _countryRepository.Save();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool CountryExists(int id)
+        private async Task<bool> CountryExists(int id)
         {
-            return _countryRepository.Get(m => m.Id == id) != null;
+            return await _countryRepository.Get(m => m.Id == id) != null;
         }
     }
 }

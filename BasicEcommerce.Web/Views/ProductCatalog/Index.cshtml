@@ -1,0 +1,38 @@
+﻿@model IEnumerable<BasicEcommerce.Models.Product>
+@{
+    ViewData["Title"] = "Product Catalog";
+}
+
+<h1>Product Catalog</h1>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Brand</th>
+            <th>Price</th>
+            <th>Add to Order</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model)
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.Brand?.Name</td>
+                <td>@product.Price</td>
+                <td>
+                    <form asp-action="AddToOrder" method="post">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <input type="number" name="quantity" value="1" min="1" style="width:60px;" />
+                        <button type="submit" class="btn btn-sm btn-success">Add</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-action="OrderList" class="btn btn-primary">View Order List</a>

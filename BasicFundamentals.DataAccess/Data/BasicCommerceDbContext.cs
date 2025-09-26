@@ -1,4 +1,5 @@
 ﻿using BasicEcommerce.Models;
+using BasicEcommerce.Models.Order;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ namespace BasicEcommerce.DataAccess.Data
         public DbSet<Brand> Brands { get; set; }
         public DbSet<Country> Countries { get; set; }
         public DbSet<Product> Products { get; set; }
+        public DbSet<Order> Orders { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

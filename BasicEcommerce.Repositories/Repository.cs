@@ -19,14 +19,23 @@ namespace BasicEcommerce.Repositories
             this.dbSet = _db.Set<T>();
         }
 
-        public void Add(T entity)
+        public async Task<T> Add(T entity)
         {
-            dbSet.Add(entity);
+            var result = await dbSet.AddAsync(entity);
+
+            if (result.State == EntityState.Added)
+            {
+                return result.Entity;
+            }
+            else
+            {
+                return null;
+            }
         }
 
-        public void Remove(T entity)
+        public async Task Remove(T entity)
         {
-            dbSet.Remove(entity);
+            await Task.FromResult(dbSet.Remove(entity));
         }
 
         public void RemoveRange(IEnumerable<T> entities)
@@ -34,14 +43,14 @@ namespace BasicEcommerce.Repositories
             dbSet.RemoveRange(entities);
         }
 
-        public T Get(Expression<Func<T, bool>> filter)
+        public async Task<T> Get(Expression<Func<T, bool>> filter)
         {
             IQueryable<T> query = dbSet;
             query = query.Where(filter);
-            return query.FirstOrDefault();
+            return await query.FirstOrDefaultAsync();
         }
 
-        public IEnumerable<T> GetAll(string? includeProperties = null)
+        public async Task<IEnumerable<T>> GetAll(string? includeProperties = null)
         {
             IQueryable<T> query = dbSet;
             if (!string.IsNullOrEmpty(includeProperties))
@@ -52,17 +61,17 @@ namespace BasicEcommerce.Repositories
                 }
             }
 
-            return query.ToList();
+            return await query.ToListAsync();
         }
 
-        public void Update(T entity)
+        public async Task Update(T entity)
         {
-            dbSet.Update(entity);
+            await Task.FromResult(dbSet.Update(entity));
         }
 
-        public void Save()
+        public async Task<int> Save()
         {
-            _db.SaveChanges();
+            return await _db.SaveChangesAsync();
         }
     }
 }

@@ -1,30 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using BasicEcommerce.DataAccess.Data;
-using BasicEcommerce.Models;
+﻿using BasicEcommerce.Models;
+using BasicEcommerce.Repositories;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace BasicEcommerce.Web.Controllers
 {
     [Authorize]
     public class CategoriesController : Controller
     {
-        private readonly BasicCommerceDbContext _context;
+        private readonly ICategoryRepository _categoryRepository;
 
-        public CategoriesController(BasicCommerceDbContext context)
+        public CategoriesController(ICategoryRepository categoryRepository)
         {
-            _context = context;
+            _categoryRepository = categoryRepository;
         }
 
         // GET: Category
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Categories.ToListAsync());
+            var categories = await _categoryRepository.GetAll();
+            return View(categories);
         }
 
         // GET: Category/Details/5
@@ -35,8 +31,7 @@ namespace BasicEcommerce.Web.Controllers
                 return NotFound();
             }
 
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var category = await _categoryRepository.Get(m => m.Id == id);
             if (category == null)
             {
                 return NotFound();
@@ -60,8 +55,8 @@ namespace BasicEcommerce.Web.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(category);
-                await _context.SaveChangesAsync();
+                await _categoryRepository.Add(category);
+                await _categoryRepository.Save();
                 return RedirectToAction(nameof(Index));
             }
             return View(category);
@@ -75,7 +70,7 @@ namespace BasicEcommerce.Web.Controllers
                 return NotFound();
             }
 
-            var category = await _context.Categories.FindAsync(id);
+            var category = await _categoryRepository.Get(x => x.Id == id);
             if (category == null)
             {
                 return NotFound();
@@ -99,8 +94,8 @@ namespace BasicEcommerce.Web.Controllers
             {
                 try
                 {
-                    _context.Update(category);
-                    await _context.SaveChangesAsync();
+                    await _categoryRepository.Update(category);
+                    await _categoryRepository.Save();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -126,8 +121,7 @@ namespace BasicEcommerce.Web.Controllers
                 return NotFound();
             }
 
-            var category = await _context.Categories
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var category = await _categoryRepository.Get(m => m.Id == id);
             if (category == null)
             {
                 return NotFound();
@@ -141,19 +135,20 @@ namespace BasicEcommerce.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var category = await _context.Categories.FindAsync(id);
+            var category = await _categoryRepository.Get(m => m.Id == id);
             if (category != null)
             {
-                _context.Categories.Remove(category);
+                await _categoryRepository.Remove(category);
             }
 
-            await _context.SaveChangesAsync();
+            await _categoryRepository.Save();
             return RedirectToAction(nameof(Index));
         }
 
         private bool CategoryExists(int id)
         {
-            return _context.Categories.Any(e => e.Id == id);
+            return _categoryRepository.Get(m => m.Id == id) != null;
         }
+
     }
 }

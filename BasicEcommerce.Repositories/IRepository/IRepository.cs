@@ -4,12 +4,12 @@ namespace BasicEcommerce.Repositories
 {
     public interface IRepository<T> where T : class
     {
-        IEnumerable<T> GetAll(string? includeProperties = null);
-        T Get(Expression<Func<T, bool>> filter);
-        void Add(T entity);
-        void Update(T entity);
-        void Remove(T entity);
+        Task<IEnumerable<T>> GetAll(string? includeProperties = null);
+        Task<T> Get(Expression<Func<T, bool>> filter);
+        Task<T> Add(T entity);
+        Task Update(T entity);
+        Task Remove(T entity);
         void RemoveRange(IEnumerable<T> entities);
-        void Save();
+        Task<int> Save();
     }
 }

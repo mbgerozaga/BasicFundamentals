@@ -7,50 +7,69 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using BasicEcommerce.DataAccess.Data;
 using BasicEcommerce.Models;
+using BasicEcommerce.Repositories;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BasicEcommerce.Web.Controllers
 {
+    [Authorize]
     public class ProductsController : Controller
     {
-        private readonly BasicCommerceDbContext _context;
+        private readonly IProductRepository _productRepository;
 
-        public ProductsController(BasicCommerceDbContext context)
+        public ProductsController(IProductRepository productRepository)
         {
-            _context = context;
+            _productRepository = productRepository;
         }
 
         // GET: Products
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString, string sortOrder, int pageNumber = 1, int pageSize = 2)
         {
-            var basicCommerceDbContext = _context.Products.Include(p => p.Brand);
-            return View(await basicCommerceDbContext.ToListAsync());
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["NameSortParm"] = String.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+            ViewData["PriceSortParm"] = sortOrder == "Price" ? "price_desc" : "Price";
+            ViewData["BrandSortParm"] = sortOrder == "Brand" ? "brand_desc" : "Brand";
+            ViewData["CurrentFilter"] = searchString;
+
+            var (products, totalProducts) = await _productRepository.GetPagedProductsAsync(
+                searchString, sortOrder, pageNumber, pageSize);
+
+            var totalPages = (int)Math.Ceiling(totalProducts / (double)pageSize);
+
+            var viewModel = new ProductListViewModel
+            {
+                Products = products,
+                PageNumber = pageNumber,
+                TotalPages = totalPages,
+                SearchString = searchString,
+                SortOrder = sortOrder
+            };
+
+            return View(viewModel);
         }
+
 
         // GET: Products/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var product = await _context.Products
-                .Include(p => p.Brand)
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var product = await _productRepository.GetProductWithBrandAsync(id.Value);
             if (product == null)
-            {
                 return NotFound();
-            }
 
             return View(product);
         }
 
+
         // GET: Products/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["BrandId"] = new SelectList(_context.Brands, "Id", "Name");
+            ViewData["BrandId"] = new SelectList(await _productRepository.GetBrandsAsync(), "Id", "Name");
             return View();
         }
+
 
         // POST: Products/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -61,11 +80,11 @@ namespace BasicEcommerce.Web.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(product);
-                await _context.SaveChangesAsync();
+                await _productRepository.Add(product);
+                await _productRepository.Save();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["BrandId"] = new SelectList(_context.Brands, "Id", "Name", product.BrandId);
+            ViewData["BrandId"] = new SelectList(await _productRepository.GetBrandsAsync(), "Id", "Name", product.BrandId);
             return View(product);
         }
 
@@ -73,18 +92,16 @@ namespace BasicEcommerce.Web.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var product = await _context.Products.FindAsync(id);
+            var product = await _productRepository.GetByIdAsync(id.Value);
             if (product == null)
-            {
                 return NotFound();
-            }
-            ViewData["BrandId"] = new SelectList(_context.Brands, "Id", "Name", product.BrandId);
+
+            ViewData["BrandId"] = new SelectList(await _productRepository.GetBrandsAsync(), "Id", "Name", product.BrandId);
             return View(product);
         }
+
 
         // POST: Products/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -94,71 +111,54 @@ namespace BasicEcommerce.Web.Controllers
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,Price,BrandId")] Product product)
         {
             if (id != product.Id)
-            {
                 return NotFound();
-            }
 
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _context.Update(product);
-                    await _context.SaveChangesAsync();
+                    await _productRepository.Update(product);
+                    await _productRepository.Save();
                 }
-                catch (DbUpdateConcurrencyException)
+                catch
                 {
-                    if (!ProductExists(product.Id))
-                    {
+                    if (!await _productRepository.ExistsAsync(product.Id))
                         return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
+                    throw;
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["BrandId"] = new SelectList(_context.Brands, "Id", "Name", product.BrandId);
+            ViewData["BrandId"] = new SelectList(await _productRepository.GetBrandsAsync(), "Id", "Name", product.BrandId);
             return View(product);
         }
+
 
         // GET: Products/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var product = await _context.Products
-                .Include(p => p.Brand)
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var product = await _productRepository.GetProductWithBrandAsync(id.Value);
             if (product == null)
-            {
                 return NotFound();
-            }
 
             return View(product);
         }
+
 
         // POST: Products/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var product = await _context.Products.FindAsync(id);
+            var product = await _productRepository.GetByIdAsync(id);
             if (product != null)
             {
-                _context.Products.Remove(product);
+                await _productRepository.Remove(product);
+                await _productRepository.Save();
             }
-
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool ProductExists(int id)
-        {
-            return _context.Products.Any(e => e.Id == id);
         }
     }
 }

@@ -1,0 +1,62 @@
+﻿@model List<BasicEcommerce.Models.Order.OrderItem>
+
+<h1>Your Order List</h1>
+@if (!Model.Any())
+{
+    <p>No products added yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.UnitPrice</td>
+                    <td>@(item.UnitPrice * item.Quantity)</td>
+                    <td>
+                        <form asp-action="RemoveFromOrder" method="post" style="display:inline;">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total Amount:</strong></td>
+                <td colspan="2">
+                    <strong>
+                        @Model.Sum(item => item.UnitPrice * item.Quantity)
+                    </strong>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    <form asp-action="ClearOrder" method="post">
+        <button type="submit" class="btn btn-warning">Clear Order</button>
+    </form>
+}
+<p>
+    <br />
+    <a asp-action="Index" class="btn btn-secondary">Back to Catalog</a>
+    <br />
+    @if (Model.Any())
+    {
+        <form asp-action="SaveOrder" method="post">
+            <button type="submit" class="btn btn-success">Save Order</button>
+        </form>
+    }
+</p>
