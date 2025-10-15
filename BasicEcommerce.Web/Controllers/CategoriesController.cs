@@ -9,9 +9,9 @@ namespace BasicEcommerce.Web.Controllers
     [Authorize]
     public class CategoriesController : Controller
     {
-        private readonly ICategoryRepository _categoryRepository;
+        private readonly IRepository<Category> _categoryRepository;
 
-        public CategoriesController(ICategoryRepository categoryRepository)
+        public CategoriesController(IRepository<Category> categoryRepository)
         {
             _categoryRepository = categoryRepository;
         }

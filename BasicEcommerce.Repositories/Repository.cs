@@ -19,7 +19,7 @@ namespace BasicEcommerce.Repositories
             this.dbSet = _db.Set<T>();
         }
 
-        public async Task<T> Add(T entity)
+        public async virtual Task<T> Add(T entity)
         {
             var result = await dbSet.AddAsync(entity);
 
@@ -33,12 +33,12 @@ namespace BasicEcommerce.Repositories
             }
         }
 
-        public async Task Remove(T entity)
+        public async virtual Task Remove(T entity)
         {
             await Task.FromResult(dbSet.Remove(entity));
         }
 
-        public void RemoveRange(IEnumerable<T> entities)
+        public virtual void RemoveRange(IEnumerable<T> entities)
         {
             dbSet.RemoveRange(entities);
         }

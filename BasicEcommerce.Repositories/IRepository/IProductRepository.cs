@@ -9,5 +9,6 @@ namespace BasicEcommerce.Repositories
         Task<IEnumerable<Brand>> GetBrandsAsync();
         Task<Product?> GetByIdAsync(int id);
         Task<bool> ExistsAsync(int id);
+        Task Remove(Product product, string rootPath);
     }
 }

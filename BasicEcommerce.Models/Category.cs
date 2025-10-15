@@ -18,6 +18,6 @@ namespace BasicEcommerce.Models
         [Required]
         public int DisplayOrder { get; set; }
 
-        public ICollection<Product> Products { get; set; }
+        public ICollection<Product>? Products { get; set; }
     }
 }

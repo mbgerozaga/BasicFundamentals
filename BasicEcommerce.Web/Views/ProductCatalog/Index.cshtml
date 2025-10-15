@@ -1,4 +1,5 @@
-﻿@model IEnumerable<BasicEcommerce.Models.Product>
+﻿@model ProductListViewModel
+
 @{
     ViewData["Title"] = "Product Catalog";
 }
@@ -11,6 +12,7 @@
 <table class="table">
     <thead>
         <tr>
+            <th></th>
             <th>Name</th>
             <th>Brand</th>
             <th>Price</th>
@@ -18,9 +20,22 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var product in Model)
+        @foreach (var product in Model.Products)
         {
             <tr>
+                <td>
+                    @{
+                        // get first image or fallback
+                        var imagePath = product.Images?.FirstOrDefault()?.Filename;
+                        var displayPath = string.IsNullOrEmpty(imagePath)
+                        ? Url.Content("~/images/no-image.png") // fallback image
+                        : Url.Content($"~/images/products/{imagePath}");
+                    }
+
+                    <img src="@displayPath"
+                         alt="@product.Name"
+                         style="width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;" />
+                </td>
                 <td>@product.Name</td>
                 <td>@product.Brand?.Name</td>
                 <td>@product.Price</td>
@@ -36,3 +51,32 @@
     </tbody>
 </table>
 <a asp-action="OrderList" class="btn btn-primary">View Order List</a>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination">
+        <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageNumber - 1)"
+               asp-route-searchString="@Model.SearchString"
+               asp-route-sortOrder="@Model.SortOrder">Previous</a>
+        </li>
+        @for (int i = 1; i <= Model.TotalPages; i++)
+        {
+            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-pageNumber="@i"
+                   asp-route-searchString="@Model.SearchString"
+                   asp-route-sortOrder="@Model.SortOrder">@i</a>
+            </li>
+        }
+        <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-pageNumber="@(Model.PageNumber + 1)"
+               asp-route-searchString="@Model.SearchString"
+               asp-route-sortOrder="@Model.SortOrder">Next</a>
+        </li>
+    </ul>
+</nav>

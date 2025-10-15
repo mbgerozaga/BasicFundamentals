@@ -2,6 +2,8 @@ using BasicEcommerce.Models.Order;
 using BasicEcommerce.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using System.Drawing.Printing;
 
 namespace BasicEcommerce.Web.Controllers
 {
@@ -21,11 +23,25 @@ namespace BasicEcommerce.Web.Controllers
         }
 
         // GET: ProductCatalog
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string searchString, string sortOrder, int pageNumber = 1, int pageSize = 10)
         {
-            var products = await _productRepository.GetAll(includeProperties: "Brand");
-            return View(products);
+            var (products, totalProducts) = await _productRepository.GetPagedProductsAsync(
+            searchString, sortOrder, pageNumber, pageSize);
+
+            var totalPages = (int)Math.Ceiling(totalProducts / (double)pageSize);
+
+            var viewModel = new ProductListViewModel
+            {
+                Products = products,
+                PageNumber = pageNumber,
+                TotalPages = totalPages,
+                SearchString = searchString,
+                SortOrder = sortOrder
+            };
+
+            return View(viewModel);
         }
+
 
         // POST: ProductCatalog/AddToOrder
         [HttpPost]
@@ -74,7 +90,7 @@ namespace BasicEcommerce.Web.Controllers
             {
                 OrderDate = DateTime.UtcNow,
                 UserId = User.Identity?.Name ?? "Guest",
-                Items = orderItems
+                Items = orderItems.Select(x => new OrderItem { ProductId = x.ProductId, Quantity = x.Quantity, UnitPrice = x.UnitPrice }).ToList()
             };
 
             await _orderRepository.Add(order);
