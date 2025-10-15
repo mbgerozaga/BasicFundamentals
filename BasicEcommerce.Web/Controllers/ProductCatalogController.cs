@@ -47,7 +47,7 @@ namespace BasicEcommerce.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> AddToOrder(int productId, int quantity = 1)
         {
-            var product = await _productRepository.Get(x => x.Id == productId);
+            var product = await _productRepository.GetProductWithBrandAsync(productId);
             if (product == null)
                 return NotFound();
 
